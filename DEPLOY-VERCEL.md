@@ -1,9 +1,9 @@
 # Deploy Crease on Vercel
 
-Deploy the entire repository as one Vercel project. Vercel serves the Vite build and maps the three files under the root api/ directory to the Express API. All browser requests stay on the same origin.
+One Vercel project builds two services. The web service builds apps/web with Vite. The api service loads the default Express export from apps/api/src/app.ts. API requests keep their /api/ prefix.
 
 1. Extract the ZIP. Commit the contents of the folder containing vercel.json to a private Git repository. Keep .env and node_modules out of Git.
-2. In Vercel choose Add New → Project and import the repository. Select the folder containing vercel.json and the root package-lock.json as the Root Directory. Select Other as the framework. The supplied vercel.json runs npm ci, builds both apps with npm run build, and serves apps/web/dist. Select Node.js 22.x or 24.x and enable Fluid compute for the 300-second function duration.
+2. Commit the extracted files directly to the repository root and push the commit. On the Vercel import screen, refresh the repository detection. Use Root Directory ./ and Services if a framework selection appears. Clear any old dashboard install, build or output overrides so each service uses its own settings. Select Node.js 22.x or 24.x and enable Fluid compute.
 3. In MongoDB Atlas create a database user with readWrite access to crease, enable network access from your Vercel deployment, and copy the application connection string. Use the Vercel egress IPs in the Atlas IP access list when static egress is configured. Your laptop's IP alone only covers local development.
 4. Create a private S3 bucket. Give a dedicated AWS identity GetObject, PutObject and DeleteObject permission on arn:aws:s3:::YOUR_BUCKET/crease/*. Create an access key for that identity.
 5. Add these Vercel environment variables before deploying. Select Production and any Preview environment you intend to use. Use separate storage and credentials for previews when they should have a separate library.
