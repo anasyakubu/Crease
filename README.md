@@ -2,6 +2,8 @@
 
 Crease is a personal reference board for designers. Collect screenshots from Dribbble, Pinterest, portfolios, or any other website. Save a specific section to get its layout, likely typography, palette, spacing, image treatment, components, responsive guidance, and a standalone design prompt.
 
+For Vercel hosting, follow [Deploy Crease on Vercel](DEPLOY-VERCEL.md). The Vercel edition includes authenticated serverless API entry points alongside the frontend.
+
 ## Run the app
 
 Requires Node.js 22.12 or newer and npm. Extract the ZIP, open a terminal in the folder containing this README, and run:
@@ -32,7 +34,7 @@ npm run build
 npm start
 ```
 
-The production Express server serves the built frontend at http://127.0.0.1:4040. This is a single-user, loopback-only app. Internet hosting would require authentication, per-user storage authorization, rate limits, and a deployment-specific origin policy.
+The production Express server serves the built frontend at http://127.0.0.1:4040. Local mode listens on loopback. Vercel mode protects the shared personal workspace with HTTPS Basic authentication.
 
 ## Monorepo
 
@@ -46,3 +48,4 @@ The production Express server serves the built frontend at http://127.0.0.1:4040
 The starter plates are crops of the two JPGs supplied for this project. The interface uses their ruled paper, folder tabs, block lettering and taped photo treatment. Keep the artwork's original usage rights in mind if redistributing a public edition.
 
 [DeepSeek vision request format](https://api-docs.deepseek.com/guides/vision/) · [ScreenshotOne capture options](https://screenshotone.com/docs/options/)
+

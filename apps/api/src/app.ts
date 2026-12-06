@@ -8,7 +8,7 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import sharp from "sharp";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import type { Clip, Provider } from "@crease/contracts";
@@ -28,20 +28,39 @@ const clips = mongo
   .db(process.env.MONGODB_DB || "crease")
   .collection<Saved>("references");
 const bucket = process.env.S3_BUCKET;
-const s3 = new S3Client({ region: process.env.AWS_REGION || "us-east-1" });
+const s3 = new S3Client({
+  region: process.env.S3_REGION || process.env.AWS_REGION || "us-east-1",
+  ...(process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY ? {
+    credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY }
+  } : {})
+});
 const app = express();
 app.disable("x-powered-by");
 // Personal workspace. Reject foreign hosts/origins, including DNS rebinding.
 app.use("/api", (req, res, next) => {
   const local = (host: string) =>
     ["localhost", "127.0.0.1", "[::1]"].includes(host);
-  if (!local(req.hostname)) {
+  if (process.env.VERCEL === "1") {
+    res.set("Cache-Control", "private, no-store");
+    const password = process.env.CREASE_PASSWORD;
+    if (!password) {
+      res.status(503).json({ error: "Set CREASE_PASSWORD and redeploy." });
+      return;
+    }
+    const expected = "Basic " + Buffer.from("crease:" + password).toString("base64");
+    const digest = (value: string) => createHash("sha256").update(value).digest();
+    if (!timingSafeEqual(digest(req.get("authorization") || ""), digest(expected))) {
+      res.set("WWW-Authenticate", 'Basic realm="Crease", charset="UTF-8"').sendStatus(401);
+      return;
+    }
+  } else if (!local(req.hostname)) {
     res.sendStatus(403);
     return;
   }
   const origin = req.get("origin");
   if (
     origin &&
+    !(process.env.VERCEL === "1" && origin === "https://" + req.get("host")) &&
     ![
       "http://localhost:5173",
       "http://127.0.0.1:5173",
